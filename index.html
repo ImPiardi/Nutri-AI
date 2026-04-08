@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nutri AI Preview</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --green: #3a7d44;
+      --green-light: #e8f5e9;
+      --green-mid: #81c784;
+      --green-dark: #2e6636;
+      --green-accent: #56ab62;
+      --white: #ffffff;
+      --gray-100: #f7f9f7;
+      --gray-200: #eef1ee;
+      --gray-400: #9dac9d;
+      --gray-700: #3d4a3d;
+      --shadow: 0 2px 12px rgba(58,125,68,0.10);
+      --radius: 18px;
+      --radius-sm: 12px;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f7f0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .phone {
+      width: 390px;
+      height: 820px;
+      background: var(--white);
+      border-radius: 44px;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+    }
+    .status-bar {
+      padding: 14px 24px 8px;
+      display: flex;
+      justify-content: space-between;
+      color: var(--gray-700);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .screen { display: none; flex: 1; flex-direction: column; }
+    .screen.active { display: flex; }
+    #screen-onboarding { background: linear-gradient(160deg, #f0f9f1 0%, #ffffff 60%); }
+    .onboarding-header { padding: 20px 28px 0; }
+    .logo { font-size: 28px; font-weight: 900; color: var(--green); }
+    .logo span { color: var(--green-mid); }
+    .progress-bar {
+      margin-top: 16px;
+      height: 6px;
+      background: var(--gray-200);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--green);
+      width: 14%;
+      transition: width .3s ease;
+    }
+    .question-area {
+      flex: 1;
+      padding: 28px;
+      overflow-y: auto;
+    }
+    .q-label {
+      color: var(--green-accent);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .q-title {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--gray-700);
+      margin-bottom: 24px;
+      line-height: 1.2;
+    }
+    .option-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .option-btn {
+      background: var(--white);
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      padding: 16px 12px;
+      cursor: pointer;
+      transition: .2s;
+    }
+    .option-btn.selected {
+      border-color: var(--green);
+      background: var(--green-light);
+    }
+    .option-grid .option-btn { text-align: center; }
+    .option-list .option-btn {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .opt-icon { font-size: 24px; }
+    .opt-label { font-size: 14px; font-weight: 700; color: var(--gray-700); }
+    .opt-sub { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
+    .input-field {
+      width: 100%;
+      background: var(--gray-100);
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-size: 16px;
+      color: var(--gray-700);
+      margin-bottom: 12px;
+    }
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .onboarding-footer { padding: 16px 28px 28px; }
+    .btn-primary {
+      width: 100%;
+      background: var(--green);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    #screen-result {
+      background: linear-gradient(160deg, #e8f5e9 0%, #ffffff 50%);
+    }
+    .screen-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--gray-200);
+    }
+    .result-big {
+      flex: 1;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .result-circle {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: var(--green);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      box-shadow: 0 8px 30px rgba(58,125,68,0.35);
+    }
+    .result-kcal-num { font-size: 34px; font-weight: 900; }
+    .result-tagline {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--gray-700);
+      margin-top: 24px;
+    }
+    .result-desc {
+      color: var(--gray-400);
+      margin-top: 8px;
+      line-height: 1.6;
+    }
+    .result-breakdown {
+      width: 100%;
+      margin-top: 24px;
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    .rb-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--gray-200);
+    }
+    .rb-row:last-child { border-bottom: none; }
+    .rb-label { color: var(--gray-400); font-size: 13px; }
+    .rb-val { color: var(--gray-700); font-weight: 700; }
+    #screen-home { background: var(--gray-100); }
+    .home-header {
+      background: var(--white);
+      padding: 16px 24px 20px;
+      box-shadow: var(--shadow);
+    }
+    .home-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .greeting { font-size: 12px; color: var(--gray-400); }
+    .greeting-name { font-size: 20px; font-weight: 900; color: var(--gray-700); }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--green-light);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: var(--green);
+    }
+    .kcal-ring-wrap {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+    }
+    .ring {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: conic-gradient(var(--green) 0 42%, var(--gray-200) 42% 100%);
+      display: grid;
+      place-items: center;
+    }
+    .ring-inner {
+      width: 72px;
+      height: 72px;
+      background: white;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+    .ring-num { font-size: 17px; font-weight: 900; color: var(--gray-700); }
+    .ring-sub { font-size: 10px; color: var(--gray-400); }
+    .kcal-stats { flex: 1; }
+    .kcal-stat {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .kstat-label { color: var(--gray-400); }
+    .kstat-val { font-weight: 700; color: var(--gray-700); }
+    .kstat-val.green { color: var(--green); }
+    .kstat-val.orange { color: #f57c00; }
+    .macros-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .macro-pill {
+      background: var(--gray-100);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .macro-pill-label {
+      font-size: 10px;
+      color: var(--gray-400);
+      font-weight: 700;
+    }
+    .macro-pill-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--gray-700);
+      margin-top: 2px;
+    }
+    .home-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--gray-700);
+      margin-bottom: 10px;
+    }
+    .add-options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .add-option, .meal-entry {
+      background: var(--white);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow);
+    }
+    .add-option {
+      text-align: center;
+      padding: 14px;
+      cursor: pointer;
+    }
+    .ao-icon { font-size: 24px; }
+    .ao-label { font-size: 12px; font-weight: 700; color: var(--gray-700); margin-top: 6px; }
+    .meal-entry {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+    }
+    .meal-emoji { font-size: 24px; }
+    .meal-info { flex: 1; }
+    .meal-name { font-size: 14px; font-weight: 700; color: var(--gray-700); }
+    .meal-sub { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+    .meal-kcal { font-size: 15px; font-weight: 800; color: var(--green); }
+    #screen-analysis { background: var(--white); }
+    .screen-header.analysis {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: none;
+      background: var(--gray-100);
+      cursor: pointer;
+    }
+    .analysis-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    .photo-zone {
+      background: var(--gray-100);
+      border: 2px dashed var(--green-mid);
+      border-radius: var(--radius);
+      height: 180px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+    }
+    .pz-icon { font-size: 36px; }
+    .pz-text { font-size: 14px; font-weight: 700; color: var(--green); margin-top: 8px; }
+    .pz-sub { font-size: 12px; color: var(--gray-400); margin-top: 4px; }
+    .or-divider {
+      text-align: center;
+      color: var(--gray-400);
+      font-size: 12px;
+      font-weight: 700;
+      margin: 18px 0 12px;
+    }
+    textarea.desc-input {
+      width: 100%;
+      height: 90px;
+      resize: none;
+      background: var(--gray-100);
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-size: 14px;
+    }
+    .manual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .result-card {
+      background: var(--green-light);
+      border: 1.5px solid var(--green-mid);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-top: 16px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .result-food { font-size: 18px; font-weight: 900; color: var(--green-dark); }
+    .result-badge {
+      background: var(--green);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .result-macros {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .rm-item {
+      text-align: center;
+      background: white;
+      border-radius: 10px;
+      padding: 10px 6px;
+    }
+    .rm-val { font-size: 16px; font-weight: 900; color: var(--gray-700); }
+    .rm-label { font-size: 10px; color: var(--gray-400); margin-top: 2px; }
+    .bottom-nav {
+      background: var(--white);
+      border-top: 1px solid var(--gray-200);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 10px 0 20px;
+    }
+    .nav-item {
+      text-align: center;
+      color: var(--gray-400);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-item.active { color: var(--green); }
+    .nav-icon { font-size: 20px; }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="status-bar">
+      <span>9:41</span>
+      <span>LTE 100%</span>
+    </div>
+
+    <div class="screen active" id="screen-onboarding">
+      <div class="onboarding-header">
+        <div class="logo">Nutri<span>AI</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+      </div>
+      <div class="question-area" id="qa"></div>
+      <div class="onboarding-footer">
+        <button class="btn-primary" id="next-btn">Continuar</button>
+      </div>
+    </div>
+
+    <div class="screen" id="screen-result">
+      <div class="screen-header"><div class="logo">Nutri<span>AI</span></div></div>
+      <div class="result-big">
+        <div class="result-circle">
+          <div class="result-kcal-num" id="res-kcal">2100</div>
+          <div>kcal / dia</div>
+        </div>
+        <div class="result-tagline" id="res-tagline">Tu meta esta clara</div>
+        <div class="result-desc" id="res-desc">Hemos calculado tu ingesta diaria ideal basada en tu perfil y objetivo.</div>
+        <div class="result-breakdown">
+          <div class="rb-row"><span class="rb-label">Proteinas</span><span class="rb-val" id="res-prot">150g</span></div>
+          <div class="rb-row"><span class="rb-label">Carbohidratos</span><span class="rb-val" id="res-carbs">230g</span></div>
+          <div class="rb-row"><span class="rb-label">Grasas</span><span class="rb-val" id="res-fat">65g</span></div>
+          <div class="rb-row"><span class="rb-label">Fecha objetivo</span><span class="rb-val" id="res-date">-</span></div>
+        </div>
+        <button class="btn-primary" style="margin-top:20px" onclick="goHome()">Empezar ahora</button>
+      </div>
+    </div>
+
+    <div class="screen" id="screen-home">
+      <div class="home-header">
+        <div class="home-top">
+          <div>
+            <div class="greeting">Buenos dias</div>
+            <div class="greeting-name" id="home-name">Hola</div>
+          </div>
+          <div class="avatar">AI</div>
+        </div>
+        <div class="kcal-ring-wrap">
+          <div class="ring">
+            <div class="ring-inner">
+              <div>
+                <div class="ring-num" id="home-consumed">819</div>
+                <div class="ring-sub">kcal</div>
+              </div>
+            </div>
+          </div>
+          <div class="kcal-stats">
+            <div class="kcal-stat"><span class="kstat-label">Objetivo</span><span class="kstat-val" id="home-goal">2100</span></div>
+            <div class="kcal-stat"><span class="kstat-label">Consumidas</span><span class="kstat-val green" id="home-con2">819</span></div>
+            <div class="kcal-stat"><span class="kstat-label">Restantes</span><span class="kstat-val orange" id="home-rem">1281</span></div>
+          </div>
+        </div>
+        <div class="macros-row">
+          <div class="macro-pill"><div class="macro-pill-label">Proteina</div><div class="macro-pill-val" id="home-prot">35g</div></div>
+          <div class="macro-pill"><div class="macro-pill-label">Carbos</div><div class="macro-pill-val" id="home-carbs">110g</div></div>
+          <div class="macro-pill"><div class="macro-pill-label">Grasas</div><div class="macro-pill-val" id="home-fat">25g</div></div>
+        </div>
+      </div>
+      <div class="home-scroll">
+        <div class="section-title">Añadir comida</div>
+        <div class="add-options-grid">
+          <div class="add-option" onclick="goAnalysis()"><div class="ao-icon">IA</div><div class="ao-label">Foto con IA</div></div>
+          <div class="add-option" onclick="goAnalysis()"><div class="ao-icon">TX</div><div class="ao-label">Descripcion</div></div>
+          <div class="add-option" onclick="goAnalysis()"><div class="ao-icon">MN</div><div class="ao-label">Manual</div></div>
+          <div class="add-option" onclick="goAnalysis()"><div class="ao-icon">BS</div><div class="ao-label">Buscar</div></div>
+        </div>
+        <div class="section-title">Registro de hoy</div>
+        <div class="meal-entry"><div class="meal-emoji">B</div><div class="meal-info"><div class="meal-name">Avena con frutas</div><div class="meal-sub">Desayuno · 250g</div></div><div class="meal-kcal">320 kcal</div></div>
+        <div class="meal-entry"><div class="meal-emoji">L</div><div class="meal-info"><div class="meal-name">Ensalada mediterranea</div><div class="meal-sub">Almuerzo · 350g</div></div><div class="meal-kcal">410 kcal</div></div>
+        <div class="meal-entry"><div class="meal-emoji">S</div><div class="meal-info"><div class="meal-name">Platano</div><div class="meal-sub">Snack · 120g</div></div><div class="meal-kcal">89 kcal</div></div>
+        <div id="dynamic-meals"></div>
+      </div>
+      <div class="bottom-nav">
+        <div class="nav-item active"><div class="nav-icon">H</div><div>Inicio</div></div>
+        <div class="nav-item"><div class="nav-icon">ST</div><div>Stats</div></div>
+        <div class="nav-item" onclick="goAnalysis()"><div class="nav-icon">+</div><div>Añadir</div></div>
+        <div class="nav-item"><div class="nav-icon">PR</div><div>Perfil</div></div>
+      </div>
+    </div>
+
+    <div class="screen" id="screen-analysis">
+      <div class="screen-header analysis">
+        <button class="back-btn" onclick="goBack()">&lt;</button>
+        <div class="logo" style="font-size:20px">Analizar</div>
+      </div>
+      <div class="analysis-scroll">
+        <div class="photo-zone" onclick="simulatePhoto()">
+          <div class="pz-icon" id="pz-icon">IA</div>
+          <div class="pz-text" id="pz-text">Toca para tomar una foto</div>
+          <div class="pz-sub" id="pz-sub">La IA identificara los alimentos automaticamente</div>
+        </div>
+        <div class="or-divider">o describe tu comida</div>
+        <textarea class="desc-input" id="desc-input" placeholder="Ej: pasta boloñesa con queso parmesano"></textarea>
+        <div class="or-divider">o añade manualmente</div>
+        <div class="manual-grid">
+          <input class="input-field" id="man-food" placeholder="Alimento">
+          <input class="input-field" id="man-g" placeholder="Gramos" type="number">
+        </div>
+        <button class="btn-primary" onclick="analyzeFood()">Analizar con IA</button>
+        <div class="result-card" id="result-card">
+          <div class="result-header">
+            <div>
+              <div style="font-size:11px;color:var(--green-accent);font-weight:700;text-transform:uppercase;margin-bottom:4px">Analisis IA</div>
+              <div class="result-food" id="result-food-name">Pasta boloñesa</div>
+            </div>
+            <div class="result-badge" id="result-conf">Alta confianza</div>
+          </div>
+          <div class="result-macros">
+            <div class="rm-item"><div class="rm-val" id="r-kcal">420</div><div class="rm-label">kcal</div></div>
+            <div class="rm-item"><div class="rm-val" id="r-prot">22g</div><div class="rm-label">prot</div></div>
+            <div class="rm-item"><div class="rm-val" id="r-carb">55g</div><div class="rm-label">carbs</div></div>
+            <div class="rm-item"><div class="rm-val" id="r-fat">12g</div><div class="rm-label">grasa</div></div>
+          </div>
+          <button class="btn-primary" style="margin-top:14px" onclick="addMeal()">Añadir al registro</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const userData = {};
+    let currentQ = 0;
+    let dailyKcal = 2000;
+    let consumed = 819;
+
+    const questions = [
+      { id: 'sex', label: 'Paso 1 de 7', title: 'Cual es tu sexo biologico?', type: 'options-grid', options: [{icon:'M',label:'Hombre',val:'male'},{icon:'F',label:'Mujer',val:'female'}]},
+      { id: 'age', label: 'Paso 2 de 7', title: 'Cuantos años tienes?', type: 'input-single', placeholder: 'Tu edad', inputType: 'number' },
+      { id: 'weight_height', label: 'Paso 3 de 7', title: 'Cuanto pesas y mides?', type: 'input-double', inputs: [{id:'weight', placeholder:'Peso (kg)', type:'number'},{id:'height', placeholder:'Altura (cm)', type:'number'}]},
+      { id: 'goal_weight', label: 'Paso 4 de 7', title: 'Cual es tu peso objetivo?', type: 'input-single', placeholder: 'Peso objetivo (kg)', inputType: 'number' },
+      { id: 'goal', label: 'Paso 5 de 7', title: 'Cual es tu objetivo principal?', type: 'options-list', options: [{icon:'-',label:'Perder peso',sub:'Deficit calorico',val:'lose'},{icon:'=',label:'Mantener peso',sub:'Balance calorico',val:'maintain'},{icon:'+',label:'Ganar musculo',sub:'Superavit calorico',val:'gain'}]},
+      { id: 'activity', label: 'Paso 6 de 7', title: 'Cuanto ejercicio haces?', type: 'options-list', options: [{icon:'S',label:'Sedentario',sub:'Poco o nada',val:1.2},{icon:'L',label:'Ligero',sub:'1-3 dias/semana',val:1.375},{icon:'M',label:'Moderado',sub:'3-5 dias/semana',val:1.55},{icon:'I',label:'Intenso',sub:'6-7 dias/semana',val:1.725}]},
+      { id: 'target_date', label: 'Paso 7 de 7', title: 'Cuando quieres lograrlo?', type: 'input-single', placeholder: 'Fecha objetivo', inputType: 'date' }
+    ];
+
+    function renderQuestion() {
+      const q = questions[currentQ];
+      let html = `<div class="q-label">${q.label}</div><div class="q-title">${q.title}</div>`;
+      if (q.type === 'options-grid') {
+        html += `<div class="option-grid">` + q.options.map(o => `
+          <div class="option-btn" data-id="${q.id}" data-val="${o.val}" onclick="selectOpt(this,'${q.id}')">
+            <div class="opt-icon">${o.icon}</div>
+            <div class="opt-label">${o.label}</div>
+          </div>`).join('') + `</div>`;
+      } else if (q.type === 'options-list') {
+        html += `<div class="option-list">` + q.options.map(o => `
+          <div class="option-btn" data-id="${q.id}" data-val="${o.val}" onclick="selectOpt(this,'${q.id}')">
+            <div class="opt-icon">${o.icon}</div>
+            <div><div class="opt-label">${o.label}</div><div class="opt-sub">${o.sub}</div></div>
+          </div>`).join('') + `</div>`;
+      } else if (q.type === 'input-single') {
+        html += `<input class="input-field" id="q-input" type="${q.inputType}" placeholder="${q.placeholder}">`;
+      } else {
+        html += `<div class="input-row">` + q.inputs.map(i => `<input class="input-field" id="${i.id}" type="${i.type}" placeholder="${i.placeholder}">`).join('') + `</div>`;
+      }
+      document.getElementById('qa').innerHTML = html;
+      document.getElementById('progress').style.width = `${((currentQ + 1) / questions.length) * 100}%`;
+    }
+
+    function selectOpt(el, qid) {
+      document.querySelectorAll(`[data-id="${qid}"]`).forEach(e => e.classList.remove('selected'));
+      el.classList.add('selected');
+      userData[qid] = el.dataset.val;
+    }
+
+    function nextQuestion() {
+      const q = questions[currentQ];
+      if (q.type.includes('options')) {
+        if (!userData[q.id]) return;
+      } else if (q.type === 'input-single') {
+        const val = document.getElementById('q-input').value;
+        if (!val) return;
+        userData[q.id] = val;
+      } else {
+        q.inputs.forEach(i => userData[i.id] = document.getElementById(i.id).value);
+      }
+      currentQ++;
+      if (currentQ >= questions.length) showResult();
+      else renderQuestion();
+    }
+
+    function calcKcal() {
+      const sex = userData.sex;
+      const age = parseInt(userData.age) || 25;
+      const w = parseInt(userData.weight) || 70;
+      const h = parseInt(userData.height) || 170;
+      const activity = parseFloat(userData.activity) || 1.55;
+      const goal = userData.goal;
+      let bmr = sex === 'male' ? 88.36 + (13.4 * w) + (4.8 * h) - (5.7 * age) : 447.6 + (9.2 * w) + (3.1 * h) - (4.3 * age);
+      let tdee = Math.round(bmr * activity);
+      if (goal === 'lose') tdee -= 400;
+      else if (goal === 'gain') tdee += 300;
+      return Math.max(1200, tdee);
+    }
+
+    function showResult() {
+      dailyKcal = calcKcal();
+      const prot = Math.round(dailyKcal * 0.28 / 4);
+      const carbs = Math.round(dailyKcal * 0.44 / 4);
+      const fat = Math.round(dailyKcal * 0.28 / 9);
+      document.getElementById('res-kcal').textContent = dailyKcal;
+      document.getElementById('res-prot').textContent = prot + 'g';
+      document.getElementById('res-carbs').textContent = carbs + 'g';
+      document.getElementById('res-fat').textContent = fat + 'g';
+      document.getElementById('res-date').textContent = userData.target_date || '-';
+      showScreen('screen-result');
+    }
+
+    function goHome() {
+      document.getElementById('home-name').textContent = 'Hola';
+      updateHomeStats();
+      showScreen('screen-home');
+    }
+
+    function updateHomeStats() {
+      const rem = Math.max(0, dailyKcal - consumed);
+      document.getElementById('home-goal').textContent = dailyKcal;
+      document.getElementById('home-consumed').textContent = consumed;
+      document.getElementById('home-con2').textContent = consumed;
+      document.getElementById('home-rem').textContent = rem;
+    }
+
+    function goAnalysis() { showScreen('screen-analysis'); }
+    function goBack() { showScreen('screen-home'); }
+
+    function simulatePhoto() {
+      document.getElementById('pz-icon').textContent = 'OK';
+      document.getElementById('pz-text').textContent = 'Foto lista para analizar';
+      document.getElementById('pz-sub').textContent = 'Pulsa Analizar con IA';
+      document.getElementById('desc-input').value = 'Ensalada cesar con pollo a la plancha';
+    }
+
+    function analyzeFood() {
+      const text = (document.getElementById('desc-input').value || document.getElementById('man-food').value || '').toLowerCase();
+      const result = text.includes('pasta')
+        ? { food: 'Pasta boloñesa', kcal: 420, protein: 22, carbs: 55, fat: 12, confidence: 'Alta' }
+        : text.includes('pollo')
+        ? { food: 'Ensalada cesar con pollo', kcal: 380, protein: 32, carbs: 18, fat: 19, confidence: 'Alta' }
+        : { food: 'Comida saludable', kcal: 360, protein: 24, carbs: 28, fat: 16, confidence: 'Media' };
+      window.lastResult = result;
+      document.getElementById('result-food-name').textContent = result.food;
+      document.getElementById('r-kcal').textContent = result.kcal;
+      document.getElementById('r-prot').textContent = result.protein + 'g';
+      document.getElementById('r-carb').textContent = result.carbs + 'g';
+      document.getElementById('r-fat').textContent = result.fat + 'g';
+      document.getElementById('result-conf').textContent = result.confidence + ' confianza';
+      document.getElementById('result-card').classList.add('visible');
+    }
+
+    function addMeal() {
+      if (!window.lastResult) return;
+      consumed += window.lastResult.kcal;
+      document.getElementById('dynamic-meals').insertAdjacentHTML('beforeend',
+        `<div class="meal-entry"><div class="meal-emoji">+</div><div class="meal-info"><div class="meal-name">${window.lastResult.food}</div><div class="meal-sub">Recien añadido</div></div><div class="meal-kcal">${window.lastResult.kcal} kcal</div></div>`
+      );
+      updateHomeStats();
+      goBack();
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    document.getElementById('next-btn').addEventListener('click', nextQuestion);
+    renderQuestion();
+  </script>
+</body>
+</html>
